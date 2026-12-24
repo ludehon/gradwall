@@ -2,12 +2,99 @@
 
 const $ = selector => document.querySelector(selector);
 
+const previews = $(".phones");
+const screenPreview = $(".screen");
+
+// The minute marks follow the rounded square perimeter of the iOS dial.
+function clockFace() {
+  const ticks = Array.from({ length: 60 }, (_, i) => {
+    const angle = i * Math.PI / 30;
+    const x = Math.abs(Math.sin(angle)), y = Math.abs(Math.cos(angle));
+    const radius = 27 / Math.pow(x ** 6 + y ** 6, 1 / 6);
+    const major = i % 5 === 0;
+    return `<path transform="rotate(${i * 6})" d="M0 -${radius}v${major && i % 15 ? 8 : 4}"
+      stroke="${major ? "#333" : "#888"}" stroke-width="${major ? 1 : .55}"/>`;
+  }).join("");
+  return `<svg viewBox="-30 -30 60 60">
+    ${ticks}
+    <g fill="#111" stroke="none" text-anchor="middle" font-size="8">
+      <text y="-13.5">12</text><text x="16.5" y="3">3</text>
+      <text y="19.5">6</text><text x="-16.5" y="3">9</text>
+    </g>
+    <path class="hours" d="M0 0V-13" stroke-width="2.3"/>
+    <path class="minutes" d="M0 0V-23" stroke-width="1.8"/>
+    <path class="seconds" d="M0 4V-26" stroke="#ff8400" stroke-width="1"/>
+    <circle r="1.6" fill="#ff8400" stroke="none"/>
+  </svg>`;
+}
+
+// Centers in Apple's 490 × 1008 iPhone User Guide illustration.
+// Clip each 72px icon to a 60pt tile. Calendar and Clock use local time.
+function addApp(parent, name, x, y) {
+  const tile = document.createElement("div");
+  const icon = document.createElement("div");
+  icon.className = "app-icon";
+  if (name === "Calendar") {
+    icon.classList.add("calendar");
+    icon.innerHTML = '<span class="weekday"></span><strong class="day"></strong>';
+  } else if (name === "Clock") {
+    icon.classList.add("dial");
+    icon.innerHTML = clockFace();
+  } else {
+    icon.style.backgroundPosition = (36 - x) / 1.2 + "px " + (36 - y) / 1.2 + "px";
+  }
+  tile.append(icon);
+  if (!parent.classList.contains("dock")) tile.append(name);
+  parent.append(tile);
+}
+
+[
+  "FaceTime", "Calendar", "Photos", "Camera",
+  "Mail", "Notes", "Reminders", "Clock",
+  "News", "TV", "Games", "App Store",
+  "Maps", "Health", "Wallet", "Settings"
+].forEach((name, i) => addApp($(".apps"), name, 92 + 103.2 * (i % 4), 370 + 112 * Math.floor(i / 4)));
+["Phone", "Safari", "Messages", "Music"].forEach((name, i) =>
+  addApp($(".dock"), name, 97 + 98.3 * i, 910));
+
+function sizePreview(width, height) {
+  // Use logical points for the UI, including the downsampled mini displays.
+  const points = width === 1080 ? 375 : width / (width === 828 ? 2 : 3);
+  const home = $(".home");
+  const ratio = width + " / " + height;
+  if (previews.style.getPropertyValue("--ratio") === ratio) return;
+  previews.style.setProperty("--ratio", ratio);
+  home.style.width = points + "px";
+  home.style.height = points * height / width + "px";
+  scaleHome();
+}
+
+function scaleHome() {
+  const home = $(".home");
+  home.style.setProperty("--scale", parseFloat(getComputedStyle(screenPreview).width) / parseFloat(home.style.width));
+}
+new ResizeObserver(scaleHome).observe(screenPreview);
+
 const previewDate = new Intl.DateTimeFormat("en-GB", { weekday: "short", month: "short", day: "numeric" });
+let lastMinute;
 function updateClock() {
   const now = new Date();
+  const seconds = now.getSeconds();
+  $(".seconds").setAttribute("transform", `rotate(${seconds * 6})`);
+  $(".minutes").setAttribute("transform", `rotate(${now.getMinutes() * 6 + seconds / 10})`);
+  setTimeout(updateClock, 1000 - now.getMilliseconds());
+
+  const minute = Math.floor(now.getTime() / 60000);
+  if (minute === lastMinute) return;
+  lastMinute = minute;
   $(".time").textContent = now.toTimeString().slice(0, 5);
+  $(".home-time").textContent = $(".time").textContent;
+  const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
+  $(".widget .weekday").textContent = weekday;
+  $(".app-icon .weekday").textContent = weekday.slice(0, 3);
+  document.querySelectorAll(".day").forEach(day => day.textContent = now.getDate());
+  $(".hours").setAttribute("transform", `rotate(${now.getHours() * 30 + now.getMinutes() / 2})`);
   $(".date").textContent = previewDate.format(now);
-  setTimeout(updateClock, 60000 - now.getTime() % 60000);
 }
 updateClock();
 
@@ -189,6 +276,7 @@ function refresh() {
     $('output[for="' + range.id + '"]').value = text;
   }
   const [name, width, height] = sizes[state.size];
+  sizePreview(width, height);
   $("#size").selectedIndex = state.size;
   $("#model").textContent = name;
   $("#dimensions").textContent = width + " × " + height;
@@ -196,8 +284,13 @@ function refresh() {
   refreshHistory();
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
-    const w = Math.min(640, Math.round($(".screen").clientWidth * 2));
-    render($("#wallpaper"), state, w, Math.round(w * height / width));
+    const w = Math.min(640, Math.round(screenPreview.clientWidth * 2));
+    const wallpaper = $("#wallpaper");
+    const copy = $("#home-wallpaper");
+    render(wallpaper, state, w, Math.round(w * height / width));
+    if (copy.width !== w) copy.width = w;
+    if (copy.height !== wallpaper.height) copy.height = wallpaper.height;
+    copy.getContext("2d").drawImage(wallpaper, 0, 0);
   });
 }
 
@@ -383,18 +476,17 @@ async function download() {
 }
 
 document.querySelectorAll(".download").forEach(button => button.onclick = download);
-new ResizeObserver(refresh).observe($(".screen"));
+new ResizeObserver(refresh).observe(screenPreview);
 refresh();
 
 // On small screens the preview shrinks as the controls scroll up, keeping
 // the whole gradient visible while a slider is being adjusted.
 const mobile = matchMedia("(max-width: 760px)");
-const phone = $(".phone");
 function fitPreview() {
   if (!mobile.matches) return;
-  const bottom = phone.getBoundingClientRect().bottom;
+  const bottom = previews.getBoundingClientRect().bottom;
   const available = bottom - $("header").offsetHeight - 12;
-  phone.style.setProperty("--zoom", Math.min(1, Math.max(.22, available / phone.offsetHeight)));
+  previews.style.setProperty("--zoom", Math.min(1, Math.max(.22, available / previews.offsetHeight)));
 }
 window.addEventListener("scroll", fitPreview, { passive: true });
 window.addEventListener("resize", fitPreview);

@@ -14,7 +14,9 @@ Choose either of the first two presets, select **Reset to default** (or **Reset*
 | Dusk | IMG_1816.PNG | Indigo, lavender, peach |
 | Tide | IMG_1815.PNG | Navy, sky blue, mint |
 
-Select a swatch to open the system color picker or enter a three- or six-digit hex code. Choose **2** to drop the middle color. Saturation ranges from grayscale at 0% through the original colors at 100% to stronger colors at 200%. Adjust the angle, glow, and grain, or use **Shuffle** to explore new palettes. Select a preset again to restore its original settings. The clock, camera, and phone frame appear only in the preview.
+Select a swatch to open the system color picker or enter a three- or six-digit hex code. Choose **2** to drop the middle color. Saturation ranges from grayscale at 0% through the original colors at 100% to stronger colors at 200%. Adjust the angle, glow, and grain, or use **Shuffle** to explore new palettes. Select a preset again to restore its original settings. The Lock Screen and Home Screen update side by side. Select either phone to expand the wallpaper. The full view and PNG always show the wallpaper alone.
+
+Home follows [Apple’s default iOS 26 Home Screen](https://support.apple.com/en-gb/guide/iphone/iphca3d8b4e3/26/ios/26). The local `apple-home.png` is [Apple’s User Guide illustration](https://help.apple.com/assets/69F8EBBDF3B89A4F6E0C704C/69F8EBC43862495245036393/en_US/b86263df3b70efb72926baf8a54550bd.png), used for the app icons. Artwork belongs to Apple. Clock and Calendar use the local date and time. Weather and events are illustrative. The preview scales to each output aspect ratio using a common Dynamic Island frame and approximates Liquid Glass with CSS.
 
 ## Shuffle a wallpaper
 
