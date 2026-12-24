@@ -31,10 +31,14 @@ function controlGrid(state) {
   const palette = (count === 2 ? [colors[0], colors[2]] : colors).map(rgb);
   const preset = profile && presets.find(p => p.profile === profile);
   const reference = preset && preset.colors.map(rgb);
+  // Keep the measured RGB ramp for the original palettes, including reversal.
+  const originalColors = preset && count === 3 &&
+    colors.every((color,i) => color === preset.colors[reversed ? 2-i : i]);
+  const stops = originalColors ? null : palette.map(toLch);
   const grid = new Float32Array(9 * 17 * 3);
   for (let y = 0; y <= 16; y++) {
     const t = y / 16;
-    const base = ramp(palette, t);
+    const base = stops ? perceptualRamp(stops, t) : ramp(palette, t);
     const v = reversed ? 1-t : t;
     const original = preset && ramp(reference, v);
     const row = preset && profiles[profile][v*16].split(" ").map(rgb);

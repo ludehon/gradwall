@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#101012">
   <title>Gradwall — iPhone Wallpaper Generator</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <script defer src="profiles.js"></script>
-  <script defer src="gradient.js"></script>
-  <script defer src="editor.js"></script>
+  <script defer src="harmony.js"></script>
+  <script defer src="gradient.js?v=2"></script>
+  <script defer src="editor.js?v=2"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -70,9 +71,18 @@
         <div class="heading">
           <h2>Presets</h2>
           <button id="reset"><svg aria-hidden="true"><use href="#reset-icon"/></svg>Reset<span> to default</span></button>
-          <button id="shuffle"><svg><use href="#shuffle-icon"/></svg>Shuffle</button>
         </div>
         <div id="presets"></div>
+        <div class="generator">
+          <label for="harmony">Color harmony</label>
+          <label class="random"><input id="random" type="checkbox" role="switch">True Random</label>
+          <div class="select">
+            <span id="mode">Auto</span>
+            <svg><use href="#chevron"/></svg>
+            <select id="harmony"><option>Auto</option></select>
+          </div>
+          <button id="shuffle"><svg><use href="#shuffle-icon"/></svg>Shuffle</button>
+        </div>
       </div>
       <div class="group">
         <div class="heading">

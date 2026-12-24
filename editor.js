@@ -174,21 +174,22 @@ for (const range of ranges) {
 document.addEventListener("change", () => { editing = null });
 document.addEventListener("pointerdown", () => { editing = null });
 
-function randomColor(hue, saturation, lightness) {
-  const ctx = document.createElement("canvas").getContext("2d");
-  ctx.fillStyle = "hsl(" + hue + ", " + saturation + "%, " + lightness + "%)";
-  return ctx.fillStyle.toUpperCase();
+const harmony = $("#harmony");
+const random = $("#random");
+for (const name of harmonies) harmony.add(new Option(name, name));
+function refreshGenerator() {
+  harmony.disabled = random.checked;
+  $("#mode").textContent = random.checked ? "Unrestricted" : harmony.value;
+  $("#shuffle").title = random.checked ? "Shuffle without harmony rules" : "Smart shuffle · " + harmony.value;
 }
+harmony.onchange = random.onchange = refreshGenerator;
+refreshGenerator();
 
 $("#shuffle").onclick = () => {
-  const hue = 360 * Math.random();
-  const shift = (Math.random() < .5 ? 1 : -1) * (32 + 65 * Math.random());
-  const colors = [
-    randomColor(hue, 66, 16 + Math.random()*17),
-    randomColor(hue + shift, 72, 48 + Math.random()*20),
-    randomColor(hue + shift*1.65, 92, 70 + Math.random()*18),
-  ];
-  update({ name: "Custom", profile: undefined, colors, reversed: false, angle: Math.round(134 + Math.random()*92) });
+  const mode = harmony.value === "Auto" ? harmonies[Math.floor(Math.random()*harmonies.length)] : harmony.value;
+  const palette = random.checked ? randomPalette() : smartPalette(mode);
+  update({ name: "Custom", profile: undefined, reversed: false, ...palette });
+  showStatus(random.checked ? "True Random" : mode, 1200);
 };
 
 sizes.forEach(([name, w, h]) => $("#size").add(new Option(w + " × " + h + " — " + name)));

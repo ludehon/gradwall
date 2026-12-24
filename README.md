@@ -16,9 +16,21 @@ Choose either of the first two presets, select **Reset to default** (or **Reset*
 
 Select a swatch to open the system color picker or enter a three- or six-digit hex code. Choose **2** to drop the middle color. Saturation ranges from grayscale at 0% through the original colors at 100% to stronger colors at 200%. Adjust the angle, glow, and grain, or use **Shuffle** to explore new palettes. Select a preset again to restore its original settings. The clock, camera, and phone frame appear only in the preview.
 
+## Shuffle a wallpaper
+
+Choose a **Color harmony** and press **Shuffle**. Auto picks a style at random from the five options below.
+
+- **Monochromatic** varies lightness and intensity within one hue.
+- **Analogous** uses neighboring hues.
+- **Complementary** pairs opposite hues, with a bridging hue for three colors.
+- **Split complementary** pairs a base hue with colors on either side of its opposite. Two-color mode uses one of those accents.
+- **Pastel** uses softer colors with a brighter middle and end.
+
+Smart shuffles keep the top dark for the clock and add a soft highlight and fine grain. Turn on **True Random** to draw each RGB color independently and use the full angle, glow, and grain ranges. Both modes keep your chosen size and color count and reset saturation to 100%. Changing the mode only affects the next shuffle. Use Undo to return to the previous wallpaper.
+
 ## How it works
 
-The generator in [gradient.js](gradient.js) interpolates a color ramp and a soft light field, rotates the gradient, and applies seeded grain at the chosen resolution. [profiles.js](profiles.js) holds a 9 × 17 grid of RGB measurements from each example. Those measurements preserve the shape of the highlights and shadows as you edit the gradient.
+The palette generator in [harmony.js](harmony.js) interpolates custom gradients in OKLCH, reducing chroma when needed to fit the sRGB gamut. Dusk and Tide retain their original measured rendering. The generator in [gradient.js](gradient.js) interpolates a color ramp and a soft light field, rotates the gradient, and applies seeded grain at the chosen resolution. [profiles.js](profiles.js) holds a 9 × 17 grid of RGB measurements from each example. Those measurements preserve the shape of the highlights and shadows as you edit the gradient.
 
 A fresh grain pattern cannot reproduce every original pixel. For unmodified Dusk and Tide exports at their original size, the app loads the exact PNG data packaged in [presets/](presets/). The data is encoded in local scripts so downloads also work when opening the page directly from disk. Every edit or size change uses the canvas renderer.
 
