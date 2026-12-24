@@ -54,7 +54,25 @@ const harmonies = ["Monochromatic", "Analogous", "Complementary", "Split complem
 const between = (min, max) => min + Math.random() * (max - min);
 const hexColor = channels => "#" + channels.map(x => Math.round(x).toString(16).padStart(2,"0")).join("").toUpperCase();
 
+function randomColor(hue, saturation, lightness) {
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.fillStyle = "hsl(" + hue + ", " + saturation + "%, " + lightness + "%)";
+  return ctx.fillStyle.toUpperCase();
+}
+
+function classicPalette() {
+  const hue = 360 * Math.random();
+  const shift = (Math.random() < .5 ? 1 : -1) * (32 + 65 * Math.random());
+  const colors = [
+    randomColor(hue, 66, 16 + Math.random()*17),
+    randomColor(hue + shift, 72, 48 + Math.random()*20),
+    randomColor(hue + shift*1.65, 92, 70 + Math.random()*18),
+  ];
+  return { colors, angle: Math.round(134 + Math.random()*92) };
+}
+
 function smartPalette(mode) {
+  if (mode === "Classic") return classicPalette();
   const hue = between(0,360);
   const direction = Math.random() < .5 ? -1 : 1;
   const arc = between(40,78);

@@ -34,7 +34,7 @@ function controlGrid(state) {
   // Keep the measured RGB ramp for the original palettes, including reversal.
   const originalColors = preset && count === 3 &&
     colors.every((color,i) => color === preset.colors[reversed ? 2-i : i]);
-  const stops = originalColors ? null : palette.map(toLch);
+  const stops = originalColors || state.classic ? null : palette.map(toLch);
   const grid = new Float32Array(9 * 17 * 3);
   for (let y = 0; y <= 16; y++) {
     const t = y / 16;

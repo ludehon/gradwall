@@ -99,7 +99,7 @@ function defaultPreset() {
 
 function setPreset(preset, size = state.size) {
   update({
-    ...preset, profile: preset.profile, count: 3, reversed: false, size,
+    ...preset, classic: false, profile: preset.profile, count: 3, reversed: false, size,
     defaultProfile: preset.profile ?? state.defaultProfile,
   });
 }
@@ -188,7 +188,8 @@ refreshGenerator();
 $("#shuffle").onclick = () => {
   const mode = harmony.value === "Auto" ? harmonies[Math.floor(Math.random()*harmonies.length)] : harmony.value;
   const palette = random.checked ? randomPalette() : smartPalette(mode);
-  update({ name: "Custom", profile: undefined, reversed: random.checked && state.reversed, ...palette });
+  update({ name: "Custom", profile: undefined, classic: random.checked ? state.classic : mode === "Classic",
+    reversed: random.checked && state.reversed, ...palette });
   showStatus(random.checked ? "True Random" : mode, 1200);
 };
 
