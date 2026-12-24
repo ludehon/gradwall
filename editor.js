@@ -28,9 +28,7 @@ function clockFace() {
   </svg>`;
 }
 
-// Centers in Apple's 490 × 1008 iPhone User Guide illustration.
-// Clip each 72px icon to a 60pt tile. Calendar and Clock use local time.
-function addApp(parent, name, x, y) {
+function addApp(parent, name) {
   const tile = document.createElement("div");
   const icon = document.createElement("div");
   icon.className = "app-icon";
@@ -41,7 +39,9 @@ function addApp(parent, name, x, y) {
     icon.classList.add("dial");
     icon.innerHTML = clockFace();
   } else {
-    icon.style.backgroundPosition = (36 - x) / 1.2 + "px " + (36 - y) / 1.2 + "px";
+    const asset = name.toLowerCase().replace(" ", "-");
+    icon.style.backgroundImage = `url("icons/${asset}.png")`;
+    icon.dataset.app = asset;
   }
   tile.append(icon);
   if (!parent.classList.contains("dock")) tile.append(name);
@@ -53,9 +53,8 @@ function addApp(parent, name, x, y) {
   "Mail", "Notes", "Reminders", "Clock",
   "News", "TV", "Games", "App Store",
   "Maps", "Health", "Wallet", "Settings"
-].forEach((name, i) => addApp($(".apps"), name, 92 + 103.2 * (i % 4), 370 + 112 * Math.floor(i / 4)));
-["Phone", "Safari", "Messages", "Music"].forEach((name, i) =>
-  addApp($(".dock"), name, 97 + 98.3 * i, 910));
+].forEach(name => addApp($(".apps"), name));
+["Phone", "Safari", "Messages", "Music"].forEach(name => addApp($(".dock"), name));
 
 function sizePreview(width, height) {
   // Use logical points for the UI, including the downsampled mini displays.

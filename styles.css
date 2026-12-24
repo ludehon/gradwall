@@ -394,14 +394,17 @@ dialog .download { right: 80px }
 .apps, .dock { display: grid; grid-template-columns: repeat(4, 25%) }
 .apps { grid-template-rows: repeat(4, 1fr); margin-inline: -2.5% }
 .app-icon {
-  /* Render the 60px sprite, dial and mask together at 64pt (192px at 3x). */
+  /* Scale the 60px dial and mask together at 64pt (192px at 3x). */
   transform: scale(calc(64 / 60));
   width: 60px; height: 60px; margin: 2px auto 7px; border-radius: 23%;
-  background-image: url(apple-home.png); background-size: 408.3333px 840px;
+  background: center / cover no-repeat;
   box-shadow: 0 2px 6px #0001, inset 0 1px 1px #fffa, inset 0 -1px 1px #ffffff57;
   overflow: hidden; text-shadow: none;
   clip-path: path("M30 0 C44 0 50 0 55 5 S60 16 60 30 S60 50 55 55 S44 60 30 60 S10 60 5 55 S0 44 0 30 S0 10 5 5 S16 0 30 0Z");
 }
+/* Exclude the transparent margins in these two Apple assets. */
+.app-icon[data-app="app-store"] { background-size: 111% }
+.app-icon[data-app="settings"] { background-size: 126% }
 .app-icon.calendar { background: linear-gradient(165deg,white,#ebebeb); padding-top: 6px }
 .app-icon strong { display: block; font-size: 35px; line-height: 34px; font-weight: 350 }
 .dial { background: linear-gradient(155deg, white, #ededed) }
