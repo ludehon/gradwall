@@ -328,7 +328,12 @@ dialog .download { right: 80px }
   .random { font-size: 12px; gap: 5px }
 }
 
+.history-frame { width: 100%; min-width: 0 }
 #history {
+  --fade: linear-gradient(to right, transparent, black var(--left, 0px),
+    black calc(100% - var(--right, 0px)), transparent);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
   position: relative; display: flex; align-items: center; justify-content: safe center;
   width: 100%; min-width: 0; height: 74px; padding: 8px; overflow-x: auto;
   scrollbar-width: thin; scrollbar-color: #ffffff30 transparent;
@@ -350,11 +355,12 @@ dialog .download { right: 80px }
   .stage { --preview-space: 223px }
 }
 @media (max-width: 760px) {
-  #history {
+  .history-frame {
     position: fixed; inset: auto 0 0; height: calc(68px + env(safe-area-inset-bottom));
     padding-bottom: calc(8px + env(safe-area-inset-bottom));
     background: #101012ed; border-top: 1px solid var(--line); backdrop-filter: blur(16px);
   }
+  #history { height: 100% }
   #history button { height: 50px; width: 27px }
   #history button + button { margin-left: -2px }
   main { padding-bottom: calc(88px + env(safe-area-inset-bottom)) }

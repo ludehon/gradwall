@@ -90,6 +90,16 @@ function step(from, to, count = 1) {
 // Keep one thumbnail per wallpaper while undo/redo tracks individual edits.
 const historyStrip = $("#history");
 const thumbnails = new Map();
+const fadeWidth = 32;
+function updateHistoryFade() {
+  const { scrollLeft, scrollWidth, clientWidth, style } = historyStrip;
+  const edge = distance => Math.max(0, Math.min(fadeWidth, distance)) + "px";
+  style.setProperty("--left", edge(scrollLeft));
+  style.setProperty("--right", edge(scrollWidth - clientWidth - scrollLeft));
+}
+historyStrip.addEventListener("scroll", updateHistoryFade, { passive: true });
+new ResizeObserver(updateHistoryFade).observe(historyStrip);
+
 function refreshHistory() {
   const entries = new Map();
   const timeline = [...past, state, ...future.slice().reverse()];
@@ -138,10 +148,12 @@ function refreshHistory() {
   }
   const button = thumbnails.get(wallpaperKey(state));
   const left = button.offsetLeft - historyStrip.scrollLeft;
-  if (left < 8) historyStrip.scrollLeft += left - 8;
-  else if (left + button.offsetWidth + 8 > historyStrip.clientWidth) {
-    historyStrip.scrollLeft += left + button.offsetWidth + 8 - historyStrip.clientWidth;
+  const margin = fadeWidth + 5;
+  if (left < margin) historyStrip.scrollLeft += left - margin;
+  else if (left + button.offsetWidth + margin > historyStrip.clientWidth) {
+    historyStrip.scrollLeft += left + button.offsetWidth + margin - historyStrip.clientWidth;
   }
+  updateHistoryFade();
 }
 
 function refresh() {
