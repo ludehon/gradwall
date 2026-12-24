@@ -71,7 +71,7 @@ function classicPalette() {
   return { colors, angle: Math.round(134 + Math.random()*92) };
 }
 
-function smartPalette(mode, { glow, grain }) {
+function smartPalette(mode) {
   if (mode === "Classic") return classicPalette();
   const hue = between(0,360);
   const direction = Math.random() < .5 ? -1 : 1;
@@ -89,7 +89,7 @@ function smartPalette(mode, { glow, grain }) {
   return {
     colors: offsets.map((offset,i) => hexColor(fromLch(lights[i], chroma[i], hue + direction*offset))),
     angle: Math.round(between(161,199)), saturation: 100,
-    glow, grain,
+    glow: Math.floor(between(50,66)), grain: Math.floor(between(17,22)),
   };
 }
 

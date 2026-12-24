@@ -187,7 +187,7 @@ refreshGenerator();
 
 $("#shuffle").onclick = () => {
   const mode = harmony.value === "Auto" ? harmonies[Math.floor(Math.random()*harmonies.length)] : harmony.value;
-  const palette = random.checked ? randomPalette() : smartPalette(mode, defaultPreset());
+  const palette = random.checked ? randomPalette() : smartPalette(mode);
   update({ name: "Custom", profile: undefined, classic: random.checked ? state.classic : mode === "Classic",
     reversed: random.checked && state.reversed, ...palette });
   showStatus(random.checked ? "True Random" : mode, 1200);

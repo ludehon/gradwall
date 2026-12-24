@@ -28,7 +28,7 @@ Choose a **Color harmony** and press **Shuffle**. **Classic** is the default. It
 - **Split complementary** pairs a base hue with colors on either side of its opposite. Two-color mode uses one of those accents.
 - **Pastel** uses softer colors with a brighter middle and end.
 
-These five styles keep the top dark for the clock and reset saturation to 100%. Each shuffle restores the default glow and grain for Dusk (65% and 24%) or Tide (50% and 18%), whichever you selected last. You can adjust both sliders afterward. Turn on **True Random** to shuffle only the colors. Angle, saturation, glow, and grain stay at their current values, including any manual adjustments. All modes keep your chosen size and color count. Changing the mode only affects the next shuffle. Use Undo to return to the previous wallpaper.
+These five styles keep the top dark for the clock and reset saturation to 100%. Each shuffle varies glow from 50% to 65% and grain from 17% to 21%. You can adjust both sliders afterward. Turn on **True Random** to shuffle only the colors. Angle, saturation, glow, and grain stay at their current values, including any manual adjustments. All modes keep your chosen size and color count. Changing the mode only affects the next shuffle. Use Undo to return to the previous wallpaper.
 
 ## How it works
 
