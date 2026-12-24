@@ -153,6 +153,11 @@ input[role="switch"]:checked::after { transform: translateX(13px); background: #
 .group + .group { border-top: 1px solid var(--line) }
 .heading { margin-bottom: 17px; height: 29px }
 h2, .size > label { font-size: 16px; font-weight: 600; letter-spacing: -.35px; margin-right: auto }
+#palette-mode { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0 }
+@media (max-width: 380px) {
+  .heading:has(#palette-mode) { height: auto; min-height: 29px }
+  #palette-mode { display: inline-block; font-size: 12px; margin-left: 3px }
+}
 #reset, #shuffle {
   color: #e4e4e8; font-size: 13px; padding: 7px 11px; gap: 7px;
   background: #ffffff0a; border: 1px solid #ffffff12;

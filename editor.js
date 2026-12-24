@@ -103,6 +103,7 @@ function refreshHistory() {
 }
 
 function refresh() {
+  $("#palette-mode").textContent = state.paletteMode ? ` (${state.paletteMode})` : "";
   $("#undo").disabled = !past.length;
   $("#redo").disabled = !future.length;
   const resetLabel = "Reset to default (" + defaultPreset().name + ", 1206 × 2622)";
@@ -152,7 +153,7 @@ function defaultPreset() {
 
 function setPreset(preset, size = state.size) {
   update({
-    ...preset, classic: false, profile: preset.profile, count: 3, reversed: false, size,
+    ...preset, paletteMode: undefined, classic: false, profile: preset.profile, count: 3, reversed: false, size,
     defaultProfile: preset.profile ?? state.defaultProfile,
   });
 }
@@ -177,7 +178,7 @@ for (const preset of presets) {
 function editColor(i, value, target) {
   const colors = [...state.colors];
   colors[i] = value.toUpperCase();
-  update({ colors }, target);
+  update({ colors, paletteMode: undefined }, target);
 }
 
 ["Start", "Middle", "End"].forEach((label, i) => {
@@ -242,8 +243,8 @@ $("#shuffle").onclick = () => {
   const mode = harmony.value === "Auto" ? harmonies[Math.floor(Math.random()*harmonies.length)] : harmony.value;
   const palette = random.checked ? randomPalette() : smartPalette(mode);
   update({ name: "Custom", profile: undefined, classic: random.checked ? state.classic : mode === "Classic",
+    paletteMode: random.checked ? "True Random" : mode,
     reversed: random.checked && state.reversed, ...palette });
-  showStatus(random.checked ? "True Random" : mode, 1200);
 };
 
 sizes.forEach(([name, w, h]) => $("#size").add(new Option(w + " × " + h + " — " + name)));
