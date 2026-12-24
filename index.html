@@ -21,17 +21,19 @@
       analytics.src = "https://gc.zgo.at/count.js";
       document.head.append(analytics);
 
+      // Read the public aggregate from GitHub independently of analytics.
       document.addEventListener("DOMContentLoaded", async () => {
-        const url = new URL("/counter/TOTAL.json?no_branding=true", analytics.dataset.goatcounter);
         try {
-          const response = await fetch(url);
+          const response = await fetch("https://raw.githubusercontent.com/ludehon/gradwall/site-stats/total.txt",
+            { referrerPolicy: "no-referrer", credentials: "omit" });
           if (!response.ok) return;
-          const { count } = await response.json();
-          if (!count && count !== 0) return;
+          const value = (await response.text()).trim();
+          if (!/^\d+$/.test(value)) return;
+          const count = Number(value);
           document.getElementById("visits").textContent =
-            `${count} ${String(count) === "1" ? "visit" : "visits"}`;
+            `${count.toLocaleString("en-US")} ${count === 1 ? "visit" : "visits"}`;
         } catch {
-          // Leave the footer empty when analytics is blocked or unavailable.
+          // Keep the last published value if GitHub is unavailable.
         }
       });
     }
@@ -190,7 +192,7 @@
         </div>
       </div>
     </section>
-    <footer id="visits"></footer>
+    <footer id="visits">0 visits</footer>
   </main>
 
   <dialog id="full" aria-label="Wallpaper preview">

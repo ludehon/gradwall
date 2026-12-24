@@ -1,0 +1,30 @@
+name: Refresh public visit total
+on:
+  schedule:
+    - cron: '27 */4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/visits.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Save only the public aggregate when it changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          count=$(curl -fsS --retry 3 --max-time 20 'https://ludehon.goatcounter.com/counter/TOTAL.json?no_branding=true' |
+            jq -er '.count | tostring | select(test("^[0-9][0-9, .   ]*$")) | gsub("[^0-9]"; "")')
+          file="repos/$GITHUB_REPOSITORY/contents/total.txt"
+          old=$(gh api "$file?ref=site-stats")
+          if [[ $(jq -r '.content | @base64d' <<< "$old") == "$count" ]]; then
+            exit 0
+          fi
+          gh api --method PUT "$file" -f branch=site-stats -f message="Refresh visit total" \
+            -f sha="$(jq -r .sha <<< "$old")" -f content="$(printf '%s\n' "$count" | base64)"
