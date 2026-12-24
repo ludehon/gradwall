@@ -77,9 +77,5 @@ function smartPalette(mode) {
 
 function randomPalette() {
   const bytes = crypto.getRandomValues(new Uint8Array(9));
-  return {
-    colors: [0,3,6].map(i => hexColor([...bytes.slice(i,i+3)])),
-    angle: Math.floor(between(0,360)), saturation: 100,
-    glow: Math.floor(between(0,101)), grain: Math.floor(between(0,101)),
-  };
+  return { colors: [0,3,6].map(i => hexColor([...bytes.slice(i,i+3)])) };
 }

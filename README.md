@@ -26,7 +26,7 @@ Choose a **Color harmony** and press **Shuffle**. Auto picks a style at random f
 - **Split complementary** pairs a base hue with colors on either side of its opposite. Two-color mode uses one of those accents.
 - **Pastel** uses softer colors with a brighter middle and end.
 
-Smart shuffles keep the top dark for the clock and add a soft highlight and fine grain. Turn on **True Random** to draw each RGB color independently and use the full angle, glow, and grain ranges. Both modes keep your chosen size and color count and reset saturation to 100%. Changing the mode only affects the next shuffle. Use Undo to return to the previous wallpaper.
+Smart shuffles keep the top dark for the clock, add a soft highlight and fine grain, and reset saturation to 100%. Turn on **True Random** to shuffle only the colors. Angle, saturation, glow, and grain stay at their current values, including any manual adjustments. Both modes keep your chosen size and color count. Changing the mode only affects the next shuffle. Use Undo to return to the previous wallpaper.
 
 ## How it works
 

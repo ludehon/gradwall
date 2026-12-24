@@ -180,7 +180,7 @@ for (const name of harmonies) harmony.add(new Option(name, name));
 function refreshGenerator() {
   harmony.disabled = random.checked;
   $("#mode").textContent = random.checked ? "Unrestricted" : harmony.value;
-  $("#shuffle").title = random.checked ? "Shuffle without harmony rules" : "Smart shuffle · " + harmony.value;
+  $("#shuffle").title = random.checked ? "Shuffle colors only" : "Smart shuffle · " + harmony.value;
 }
 harmony.onchange = random.onchange = refreshGenerator;
 refreshGenerator();
@@ -188,7 +188,7 @@ refreshGenerator();
 $("#shuffle").onclick = () => {
   const mode = harmony.value === "Auto" ? harmonies[Math.floor(Math.random()*harmonies.length)] : harmony.value;
   const palette = random.checked ? randomPalette() : smartPalette(mode);
-  update({ name: "Custom", profile: undefined, reversed: false, ...palette });
+  update({ name: "Custom", profile: undefined, reversed: random.checked && state.reversed, ...palette });
   showStatus(random.checked ? "True Random" : mode, 1200);
 };
 
