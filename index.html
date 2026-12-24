@@ -11,6 +11,17 @@
   <script defer src="harmony.js?v=6"></script>
   <script defer src="gradient.js?v=4"></script>
   <script defer src="editor.js?v=12"></script>
+  <script>
+    const goatCounterCode = "ludehon";
+    if (goatCounterCode && location.origin === "https://ludehon.github.io" &&
+        location.pathname.startsWith("/gradwall/")) {
+      const analytics = document.createElement("script");
+      analytics.dataset.goatcounter = `https://${goatCounterCode}.goatcounter.com/count`;
+      analytics.async = true;
+      analytics.src = "https://gc.zgo.at/count.js";
+      document.head.append(analytics);
+    }
+  </script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">

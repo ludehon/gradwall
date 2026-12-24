@@ -3,7 +3,7 @@ Make beautiful gradient wallpapers
 
 [Open Gradwall](https://ludehon.github.io/gradwall/)
 
-All rendering and PNG encoding run locally. The app has no dependencies, build step, backend, or external network requests.
+All rendering and PNG encoding run locally. The editor works offline without a build step or backend.
 
 ## Recreate the examples
 
@@ -35,6 +35,12 @@ These five styles keep the top dark for the clock and reset saturation to 100%. 
 The palette generator in [harmony.js](harmony.js) interpolates custom gradients in OKLCH, reducing chroma when needed to fit the sRGB gamut. Dusk and Tide retain their original measured rendering. The generator in [gradient.js](gradient.js) interpolates a color ramp and a soft light field, rotates the gradient, and applies seeded grain at the chosen resolution. [profiles.js](profiles.js) holds a 9 × 17 grid of RGB measurements from each example. Those measurements preserve the shape of the highlights and shadows as you edit the gradient.
 
 A fresh grain pattern cannot reproduce every original pixel. For unmodified Dusk and Tide exports at their original size, the app loads the exact PNG data packaged in [presets/](presets/). The data is encoded in local scripts so downloads also work when opening the page directly from disk. Every edit or size change uses the canvas renderer.
+
+## Visitor analytics
+
+View visits in the [GoatCounter dashboard](https://ludehon.goatcounter.com/). To disable analytics, set `goatCounterCode` in `index.html` to an empty string and republish.
+
+Only pages under `https://ludehon.github.io/gradwall/` load GoatCounter's script and report visits. Local previews and copies on other domains skip analytics.
 
 ## GitHub Pages
 
