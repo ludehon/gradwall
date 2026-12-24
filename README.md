@@ -1,7 +1,9 @@
 # gradwall
 Make beautiful gradient wallpapers
 
-Open [index.html](index.html) directly in a modern browser. All rendering and PNG encoding run locally. The app has no dependencies, build step, backend, or external network requests.
+[Open Gradwall](https://ludehon.github.io/gradwall/)
+
+All rendering and PNG encoding run locally. The app has no dependencies, build step, backend, or external network requests.
 
 ## Recreate the examples
 
