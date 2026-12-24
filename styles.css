@@ -437,9 +437,9 @@ dialog .download { right: 80px }
 
 main { position: relative }
 #visits {
-  position: absolute; inset-inline: 0; bottom: 12px;
+  position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: 12px;
   color: var(--muted); font-size: 12px; line-height: 16px;
-  text-align: center; font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums;
 }
 @media (min-width: 761px) {
   main:has(#visits:not(:empty)) { padding-bottom: 40px }
