@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101012">
+  <title>Wallp — iPhone Wallpaper Generator</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="profiles.js"></script>
+  <script defer src="gradient.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="undo-icon" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .7 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="shuffle-icon" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c1.7 0 3-1.6 4.5-3.5M14 9.5C15.5 7.6 16.4 6 18 6h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4"/></symbol>
+    <symbol id="angle-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 16 8-8m-6 0h6v6"/></symbol>
+    <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 6 4.5 10 4.5 14.5a7.5 7.5 0 0 0 15 0C19.5 10 14 6 12 2Z"/><path d="M8.5 14.5a3.5 3.5 0 0 0 3.5 3.5"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="grain-icon" viewBox="0 0 24 24"><g stroke-width="2.8"><path d="M4 4h.01M12 4h.01M20 4h.01M8 8h.01M16 8h.01M4 12h.01M12 12h.01M20 12h.01M8 16h.01M16 16h.01M4 20h.01M12 20h.01M20 20h.01"/></g></symbol>
+    <symbol id="phone-icon" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" stroke-width="2.6"/></symbol>
+  </svg>
+
+  <header>
+    <h1><img src="mark.svg" alt="" width="34" height="34">Wallp<span class="sr-only"> iPhone wallpaper generator</span></h1>
+    <div class="actions">
+      <button id="undo" class="icon" aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled><svg><use href="#undo-icon"/></svg></button>
+      <button id="redo" class="icon" aria-label="Redo" title="Redo (⌘/Ctrl Shift Z)" disabled><svg><use href="#undo-icon"/></svg></button>
+      <span class="divider"></span>
+      <button class="download"><svg><use href="#download"/></svg>Download PNG</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="iPhone preview">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="phone">
+        <i class="key action"></i><i class="key up"></i><i class="key down"></i><i class="key side"></i>
+        <div class="screen">
+          <canvas id="wallpaper" aria-label="Your gradient wallpaper"></canvas>
+          <div class="island"></div>
+          <div class="lock" aria-hidden="true">
+            <div class="date">Monday, June 9</div>
+            <div class="time">9:41</div>
+            <div class="shortcuts">
+              <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.8 2.7c0-.5.3-.8.8-.8h6.8c.5 0 .8.3.8.8v1H7.8zm0 2h8.4v.9c0 1.5-1.9 2.3-1.9 4.6v9.9a2.3 2.3 0 0 1-4.6 0v-9.9c0-2.3-1.9-3.1-1.9-4.6z"/><rect x="10.9" y="10.3" width="2.2" height="4.4" rx="1.1" fill="#666" /></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4 6h3l1.4-2a1.7 1.7 0 0 1 1.4-.7h4.4a1.7 1.7 0 0 1 1.4.7L17 6h3a2.3 2.3 0 0 1 2.3 2.3v9.4A2.3 2.3 0 0 1 20 20H4a2.3 2.3 0 0 1-2.3-2.3V8.3A2.3 2.3 0 0 1 4 6Zm8 2.3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9Zm0 1.4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 1 0 0-6.2Zm6.6-1.9a1 1 0 1 0 0 2 1 1 0 1 0 0-2Z"/></svg></span>
+            </div>
+            <div class="home-bar"></div>
+          </div>
+        </div>
+      </div>
+      <div class="view-controls">
+        <label><input id="lock" type="checkbox" role="switch" checked>Lock screen</label>
+        <span class="divider"></span>
+        <button id="expand" class="icon" title="View wallpaper" aria-label="View full wallpaper"><svg><use href="#expand-icon"/></svg></button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Wallpaper settings">
+      <div class="group">
+        <div class="heading">
+          <h2>Presets</h2>
+          <button id="reset"><svg aria-hidden="true"><use href="#reset-icon"/></svg>Reset<span> to default</span></button>
+          <button id="shuffle"><svg><use href="#shuffle-icon"/></svg>Shuffle</button>
+        </div>
+        <div id="presets"></div>
+      </div>
+      <div class="group">
+        <div class="heading">
+          <h2>Colors</h2>
+          <button id="reverse" class="icon" title="Reverse colors" aria-label="Reverse colors"><svg><use href="#swap"/></svg></button>
+          <div class="segment" role="group" aria-label="Color count">
+            <button aria-pressed="false" aria-label="Two colors" data-count="2">2</button>
+            <button aria-pressed="true" aria-label="Three colors" data-count="3">3</button>
+          </div>
+        </div>
+        <div id="colors"></div>
+      </div>
+      <div class="group sliders">
+        <label for="angle"><svg><use href="#angle-icon"/></svg>Angle<output for="angle"></output></label>
+        <input type="range" min="0" max="360" id="angle">
+        <label for="saturation"><svg><use href="#drop"/></svg>Saturation<output for="saturation"></output></label>
+        <input type="range" min="0" max="200" value="100" id="saturation">
+        <label for="glow"><svg><use href="#sun"/></svg>Glow<output for="glow"></output></label>
+        <input type="range" min="0" max="100" id="glow">
+        <label for="grain"><svg><use href="#grain-icon"/></svg>Grain<output for="grain"></output></label>
+        <input type="range" min="0" max="100" id="grain">
+      </div>
+      <div class="group size">
+        <label for="size">Wallpaper size</label>
+        <div class="select">
+          <svg><use href="#phone-icon"/></svg>
+          <span id="model"></span><span id="dimensions"></span>
+          <svg><use href="#chevron"/></svg>
+          <select id="size" aria-label="Wallpaper size"></select>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="full" aria-label="Wallpaper preview">
+    <canvas></canvas>
+    <button id="exit" class="icon" aria-label="Close preview"><svg><use href="#close"/></svg></button>
+    <button class="download"><svg><use href="#download"/></svg>Download PNG</button>
+  </dialog>
+  <div id="status" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,291 @@
+"use strict";
+
+const $ = selector => document.querySelector(selector);
+const sizes = [
+  ["iPhone X / XS / 11 Pro", 1125, 2436],
+  ["iPhone 16 Pro / 17 / 17 Pro / 18 Pro", 1206, 2622],
+  ["iPhone 16 Pro Max / 17 Pro Max / 18 Pro Max", 1320, 2868],
+  ["iPhone Air", 1260, 2736],
+  ["iPhone 14 Pro / 15 / 15 Pro / 16", 1179, 2556],
+  ["iPhone 14 Pro Max / 15 Pro Max / 15 Plus / 16 Plus", 1290, 2796],
+  ["iPhone 12 / 12 Pro / 13 / 13 Pro / 14 / 16e / 17e", 1170, 2532],
+  ["iPhone 12 Pro Max / 13 Pro Max / 14 Plus", 1284, 2778],
+  ["iPhone 12 mini / 13 mini", 1080, 2340],
+  ["iPhone XS Max / 11 Pro Max", 1242, 2688],
+  ["iPhone XR / 11", 828, 1792],
+];
+const defaultSize = 1;
+const ranges = document.querySelectorAll('input[type="range"]');
+const presetButtons = [];
+const colorEditors = [];
+const past = [], future = [];
+let state = { ...presets[0], count: 3, reversed: false, size: defaultSize, defaultProfile: presets[0].profile };
+let editing = null;
+let frame;
+
+function matches(preset) {
+  return state.count === 3 && !state.reversed && state.profile === preset.profile &&
+    state.colors.every((color, i) => color === preset.colors[i]) &&
+    ["angle", "saturation", "glow", "grain"].every(key => state[key] === preset[key]);
+}
+
+function update(patch, control = null) {
+  const next = { ...state, ...patch };
+  if (JSON.stringify(next) === JSON.stringify(state)) return;
+  if (!control || editing !== control) {
+    past.push(state);
+    if (past.length > 100) past.shift();
+  }
+  editing = control;
+  future.length = 0;
+  state = next;
+  refresh();
+}
+
+function step(from, to) {
+  if (!from.length) return;
+  editing = null;
+  to.push(state);
+  state = from.pop();
+  refresh();
+}
+
+function refresh() {
+  $("#undo").disabled = !past.length;
+  $("#redo").disabled = !future.length;
+  const resetLabel = "Reset to default (" + defaultPreset().name + ", 1206 × 2622)";
+  $("#reset").title = resetLabel;
+  $("#reset").setAttribute("aria-label", resetLabel);
+  presetButtons.forEach((button, i) => button.setAttribute("aria-pressed", matches(presets[i])));
+  document.querySelectorAll("[data-count]").forEach(button => {
+    button.setAttribute("aria-pressed", state.count === Number(button.dataset.count));
+  });
+  colorEditors.forEach(({ container, picker, hex }, i) => {
+    container.hidden = state.count === 2 && i === 1;
+    const value = state.colors[i];
+    if (picker.value !== value.toLowerCase()) picker.value = value;
+    picker.style.setProperty("--color", value);
+    if (document.activeElement !== hex) hex.value = value;
+  });
+  const aura = $(".aura").style;
+  aura.setProperty("--saturation", state.saturation + "%");
+  aura.setProperty("--top", state.colors[0]);
+  aura.setProperty("--mid", state.count === 3 ? state.colors[1] : state.colors[0]);
+  aura.setProperty("--bottom", state.colors[2]);
+
+  for (const range of ranges) {
+    const value = state[range.id];
+    range.value = value;
+    range.style.setProperty("--progress", (100 * value / range.max) + "%");
+    const text = value + (range.id === "angle" ? "°" : "%");
+    range.setAttribute("aria-valuetext", text);
+    $('output[for="' + range.id + '"]').value = text;
+  }
+  const [name, width, height] = sizes[state.size];
+  $("#size").selectedIndex = state.size;
+  $("#model").textContent = name;
+  $("#dimensions").textContent = width + " × " + height;
+
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    const w = Math.min(640, Math.round($(".screen").clientWidth * 2));
+    render($("#wallpaper"), state, w, Math.round(w * height / width));
+  });
+}
+
+function defaultPreset() {
+  return presets.find(preset => preset.profile === state.defaultProfile);
+}
+
+function setPreset(preset, size = state.size) {
+  update({
+    ...preset, profile: preset.profile, count: 3, reversed: false, size,
+    defaultProfile: preset.profile ?? state.defaultProfile,
+  });
+}
+
+$("#reset").onclick = () => {
+  const preset = defaultPreset();
+  setPreset(preset, defaultSize);
+  showStatus("Restored " + preset.name + " · 1206 × 2622");
+};
+
+for (const preset of presets) {
+  const button = document.createElement("button");
+  button.title = preset.name;
+  button.setAttribute("aria-label", preset.name);
+  button.innerHTML = '<canvas></canvas><svg aria-hidden="true"><use href="#check"/></svg>';
+  render(button.querySelector("canvas"), { ...preset, count: 3 }, 140, 303);
+  button.addEventListener("click", () => setPreset(preset));
+  $("#presets").append(button);
+  presetButtons.push(button);
+}
+
+function editColor(i, value, target) {
+  const colors = [...state.colors];
+  colors[i] = value.toUpperCase();
+  update({ colors }, target);
+}
+
+["Start", "Middle", "End"].forEach((label, i) => {
+  const container = document.createElement("div");
+  container.className = "color";
+  const picker = document.createElement("input");
+  picker.type = "color";
+  picker.setAttribute("aria-label", label + " color");
+  picker.title = "Choose " + label.toLowerCase() + " color";
+  picker.addEventListener("input", () => editColor(i, picker.value, picker));
+  const hex = document.createElement("input");
+  hex.className = "hex";
+  hex.setAttribute("aria-label", label + " hex code");
+  hex.spellcheck = false;
+  hex.autocomplete = "off";
+  hex.maxLength = 7;
+  hex.addEventListener("focus", () => hex.select());
+  hex.addEventListener("input", () => {
+    const value = hex.value.trim().replace(/^#/, "");
+    if (/^[0-9a-f]{6}$/i.test(value)) editColor(i, "#" + value, hex);
+  });
+  hex.addEventListener("blur", () => {
+    const short = hex.value.trim().match(/^#?([0-9a-f]{3})$/i);
+    if (short) editColor(i, "#" + short[1].replace(/./g, "$&$&"), hex);
+    hex.value = state.colors[i];
+    editing = null;
+  });
+  hex.addEventListener("keydown", event => {
+    if (event.key === "Escape") hex.value = state.colors[i];
+    if (["Enter", "Escape"].includes(event.key)) hex.blur();
+  });
+  container.append(picker, hex);
+  container.addEventListener("click", event => {
+    if (event.target === container) picker.click();
+  });
+  $("#colors").append(container);
+  colorEditors.push({ container, picker, hex });
+});
+
+document.querySelectorAll("[data-count]").forEach(button => {
+  button.onclick = () => update({ count: Number(button.dataset.count) });
+});
+$("#reverse").onclick = () => update({ colors: [...state.colors].reverse(), reversed: !state.reversed });
+for (const range of ranges) {
+  range.oninput = () => update({ [range.id]: Number(range.value) }, range);
+}
+document.addEventListener("change", () => { editing = null });
+document.addEventListener("pointerdown", () => { editing = null });
+
+function randomColor(hue, saturation, lightness) {
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.fillStyle = "hsl(" + hue + ", " + saturation + "%, " + lightness + "%)";
+  return ctx.fillStyle.toUpperCase();
+}
+
+$("#shuffle").onclick = () => {
+  const hue = 360 * Math.random();
+  const shift = (Math.random() < .5 ? 1 : -1) * (32 + 65 * Math.random());
+  const colors = [
+    randomColor(hue, 66, 16 + Math.random()*17),
+    randomColor(hue + shift, 72, 48 + Math.random()*20),
+    randomColor(hue + shift*1.65, 92, 70 + Math.random()*18),
+  ];
+  update({ name: "Custom", profile: undefined, colors, reversed: false, angle: Math.round(134 + Math.random()*92) });
+};
+
+sizes.forEach(([name, w, h]) => $("#size").add(new Option(w + " × " + h + " — " + name)));
+$("#size").onchange = event => update({ size: event.target.selectedIndex });
+$("#undo").onclick = () => step(past, future);
+$("#redo").onclick = () => step(future, past);
+document.addEventListener("keydown", event => {
+  if (event.target.matches(".hex") || $("#full").open) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    $(event.shiftKey ? "#redo" : "#undo").click();
+  }
+});
+
+const full = $("#full");
+$("#expand").onclick = () => {
+  const [, w, h] = sizes[state.size];
+  render($("#full canvas"), state, w, h);
+  full.showModal();
+};
+$("#exit").onclick = () => full.close();
+full.onclick = event => { if (event.target === full) full.close() };
+
+function save(url, name) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
+// Classic script assets can load from file:// as well as a GitHub Pages
+// subdirectory, without cross-origin requests or bundling them at startup.
+const originals = {};
+async function loadOriginal(profile) {
+  if (!originals[profile]) {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "presets/" + profile + ".js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+  }
+  const bytes = Uint8Array.from(atob(originals[profile]), ch => ch.charCodeAt(0));
+  return new Blob([bytes], { type: "image/png" });
+}
+
+function generatedPng(w, h) {
+  const canvas = full.open ? $("#full canvas") : document.createElement("canvas");
+  if (!full.open) render(canvas, state, w, h);
+  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+
+let statusTimer;
+function showStatus(message, duration = 1800) {
+  clearTimeout(statusTimer);
+  $("#status").textContent = message;
+  statusTimer = setTimeout(() => { $("#status").textContent = "" }, duration);
+}
+
+async function download() {
+  const [, w, h] = sizes[state.size];
+  const preset = presets.find(matches);
+  const name = "wallp-" + (preset?.name.toLowerCase() || "custom") + "-" + w + "x" + h + ".png";
+  // Retain every original pixel, including the exact grain pattern, when possible.
+  const buttons = document.querySelectorAll(".download");
+  buttons.forEach(button => button.disabled = true);
+  try {
+    const blob = preset?.profile && state.size === 0
+      ? await loadOriginal(preset.profile)
+      : await generatedPng(w, h);
+    const url = URL.createObjectURL(blob);
+    save(url, name);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch {
+    showStatus("PNG export failed. Please try again.", 3500);
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+document.querySelectorAll(".download").forEach(button => button.onclick = download);
+new ResizeObserver(refresh).observe($(".screen"));
+refresh();
+
+// On small screens the preview shrinks as the controls scroll up, keeping
+// the whole gradient visible while a slider is being adjusted.
+const mobile = matchMedia("(max-width: 760px)");
+const phone = $(".phone");
+function fitPreview() {
+  if (!mobile.matches) return;
+  const bottom = phone.getBoundingClientRect().bottom;
+  const available = bottom - $("header").offsetHeight - 12;
+  phone.style.setProperty("--zoom", Math.min(1, Math.max(.22, available / phone.offsetHeight)));
+}
+window.addEventListener("scroll", fitPreview, { passive: true });
+window.addEventListener("resize", fitPreview);
+fitPreview();
