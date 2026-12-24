@@ -68,6 +68,13 @@ function update(patch, control = null) {
   future.length = 0;
   state = next;
   refresh();
+  if (newEntry && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    thumbnails.get(key).animate([
+      { transform: "translateY(7px) rotate(8deg) scale(.74)", opacity: .35 },
+      { transform: "translateY(-2px) rotate(-2deg) scale(1.05)", opacity: 1, offset: .65 },
+      { transform: "none" },
+    ], { duration: 240, easing: "ease-out" });
+  }
 }
 
 function step(from, to, count = 1) {
@@ -94,7 +101,7 @@ function refreshHistory() {
     }
   });
 
-  // Redraw the same button during a drag to avoid replacing the active thumbnail.
+  // Redraw the same button during a drag so its entrance can finish.
   let reusable;
   for (const [key, button] of thumbnails) {
     if (!entries.has(key)) {
