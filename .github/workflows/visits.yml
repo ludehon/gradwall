@@ -20,10 +20,10 @@ jobs:
           set -euo pipefail
           count=$(curl -fsS --retry 3 --max-time 20 'https://ludehon.goatcounter.com/counter/TOTAL.json?start=2026-12-24' |
             jq -er '.count | tostring | select(test("^[0-9][0-9, .   ]*$")) | gsub("[^0-9]"; "")')
-          parent=()
+          parent=""
           if [[ -n "$(git ls-remote --heads origin refs/heads/site-stats)" ]]; then
             git fetch --depth=1 origin refs/heads/site-stats
-            parent=(-p FETCH_HEAD)
+            parent=FETCH_HEAD
             previous=$(git show FETCH_HEAD:total.txt 2>/dev/null || true)
             # Ignore stale responses for this cumulative total.
             if [[ "$previous" =~ ^[0-9]+$ ]] && (( previous >= count )); then
@@ -34,5 +34,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           blob=$(printf '%s\n' "$count" | git hash-object -w --stdin)
           tree=$(printf '100644 blob %s\ttotal.txt\n' "$blob" | git mktree)
-          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Refresh visit total")
+          commit=$(git commit-tree "$tree" ${parent:+-p FETCH_HEAD} -m "Refresh visit total")
           git push origin "${commit}:refs/heads/site-stats"
