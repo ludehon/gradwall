@@ -254,7 +254,7 @@ function showStatus(message, duration = 1800) {
 async function download() {
   const [, w, h] = sizes[state.size];
   const preset = presets.find(matches);
-  const name = "wallp-" + (preset?.name.toLowerCase() || "custom") + "-" + w + "x" + h + ".png";
+  const name = "gradwall-" + (preset?.name.toLowerCase() || "custom") + "-" + w + "x" + h + ".png";
   // Retain every original pixel, including the exact grain pattern, when possible.
   const buttons = document.querySelectorAll(".download");
   buttons.forEach(button => button.disabled = true);

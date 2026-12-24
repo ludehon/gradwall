@@ -1,4 +1,4 @@
-# gradwall
+# Gradwall
 Make beautiful gradient wallpapers
 
 [Open Gradwall](https://ludehon.github.io/gradwall/)

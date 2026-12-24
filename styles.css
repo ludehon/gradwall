@@ -265,6 +265,8 @@ dialog .download { right: 80px }
   #reset span { display: none }
 }
 @media (max-width: 385px) {
+  h1 { font-size: 19px; gap: 5px }
+  h1 img { width: 23px; height: 23px }
   #colors { gap: 5px }
   .color { padding-inline: 4px; gap: 3px }
   .color input[type=color] { width: 18px; height: 18px }
