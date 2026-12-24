@@ -39,21 +39,33 @@ function matches(preset) {
     ["angle", "saturation", "glow", "grain"].every(key => state[key] === preset[key]);
 }
 
+// Compare rendering inputs, ignoring preset names and shuffle labels.
+function wallpaperKey(item) {
+  const { colors, count, profile, classic, reversed, angle, saturation, glow, grain, size } = item;
+  const stops = count === 2 ? [colors[0], colors[2]] : colors;
+  return JSON.stringify([stops, count === 3 && profile, !!classic, reversed,
+    angle, saturation, glow, grain, size]);
+}
+
 function update(patch, control = null) {
   const next = { ...state, ...patch };
-  if (JSON.stringify(next) === JSON.stringify(state)) return;
-  if (!control || editing !== control) {
-    past.push(state);
-    if (past.length > 100) {
-      past.shift();
-      historyStrip.firstElementChild.remove();
+  const key = wallpaperKey(next);
+  if (key === wallpaperKey(state)) return;
+  // Revisit an existing result without truncating the redo branch.
+  // Continuous edits can pass through several matches during a single drag.
+  if (!control) {
+    for (const [from, to] of [[past, future], [future, past]]) {
+      const index = from.findLastIndex(item => wallpaperKey(item) === key);
+      if (index >= 0) return step(from, to, from.length - index);
     }
   }
-  editing = control;
-  while (future.length) {
-    future.pop();
-    historyStrip.lastElementChild.remove();
+  const newEntry = !control || editing !== control;
+  if (newEntry) {
+    past.push(state);
+    if (past.length > 100) past.shift();
   }
+  editing = control;
+  future.length = 0;
   state = next;
   refresh();
 }
@@ -68,33 +80,56 @@ function step(from, to, count = 1) {
   refresh();
 }
 
-// The strip follows the undo timeline, with redo entries to the right.
+// Keep one thumbnail per wallpaper while undo/redo tracks individual edits.
 const historyStrip = $("#history");
-let currentThumbnail, thumbnailState;
+const thumbnails = new Map();
 function refreshHistory() {
-  let button = historyStrip.children[past.length];
-  if (!button) {
-    button = document.createElement("button");
-    button.append(document.createElement("canvas"));
+  const entries = new Map();
+  const timeline = [...past, state, ...future.slice().reverse()];
+  timeline.forEach((item, index) => {
+    const key = wallpaperKey(item);
+    const distance = index - past.length;
+    if (!entries.has(key) || Math.abs(distance) < Math.abs(entries.get(key).distance)) {
+      entries.set(key, { item, distance });
+    }
+  });
+
+  // Redraw the same button during a drag to avoid replacing the active thumbnail.
+  let reusable;
+  for (const [key, button] of thumbnails) {
+    if (!entries.has(key)) {
+      if (editing && button.hasAttribute("aria-current") && !thumbnails.has(wallpaperKey(state))) {
+        reusable = button;
+      } else {
+        button.remove();
+      }
+      thumbnails.delete(key);
+    }
+  }
+
+  let index = 0;
+  for (const [key, { item, distance }] of entries) {
+    let button = thumbnails.get(key);
+    if (!button) {
+      button = distance === 0 && reusable ? reusable : document.createElement("button");
+      if (!button.firstElementChild) button.append(document.createElement("canvas"));
+      const canvas = button.firstElementChild;
+      const [, width, height] = sizes[item.size];
+      button.title = item.name + " · " + width + " × " + height;
+      button.setAttribute("aria-label", button.title + " · " + item.colors.join(", "));
+      render(canvas, item, 64, Math.round(64 * height / width));
+      thumbnails.set(key, button);
+    }
+    const sibling = historyStrip.children[index++];
+    if (button !== sibling) historyStrip.insertBefore(button, sibling || null);
     button.onclick = () => {
-      const distance = Array.prototype.indexOf.call(historyStrip.children, button) - past.length;
       if (distance < 0) step(past, future, -distance);
       if (distance > 0) step(future, past, distance);
     };
-    historyStrip.append(button);
+    if (distance === 0) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
   }
-  if (state !== thumbnailState) {
-    const [, width, height] = sizes[state.size];
-    button.title = state.name + " · " + width + " × " + height;
-    button.setAttribute("aria-label", button.title + " · " + state.colors.join(", "));
-    render(button.firstElementChild, state, 64, Math.round(64 * height / width));
-    thumbnailState = state;
-  }
-  if (currentThumbnail !== button) {
-    currentThumbnail?.removeAttribute("aria-current");
-    currentThumbnail = button;
-    button.setAttribute("aria-current", "true");
-  }
+  const button = thumbnails.get(wallpaperKey(state));
   const left = button.offsetLeft - historyStrip.scrollLeft;
   if (left < 8) historyStrip.scrollLeft += left - 8;
   else if (left + button.offsetWidth + 8 > historyStrip.clientWidth) {
