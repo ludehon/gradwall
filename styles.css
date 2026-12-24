@@ -106,8 +106,20 @@ main {
   transition: opacity .2s;
 }
 .stage:has(#lock:not(:checked)) .lock { opacity: 0 }
-.date { font-size: 5.2cqw; font-weight: 500; letter-spacing: -.13cqw }
-.time { line-height: 1; font-size: 28cqw; font-weight: 590; letter-spacing: -.95cqw; margin-right: 1cqw }
+.status-bar {
+  position: absolute; inset: 3.8% 8.8% auto 7.3%; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 1.5cqw; color: white;
+  font-size: 3.7cqw; font-weight: 500; letter-spacing: -.06cqw;
+}
+.status-bar svg { height: auto; fill: currentColor; stroke: none }
+.silent { width: 3.5cqw }
+.reception { width: 19.6cqw; margin-left: auto }
+.status-bar, .date, .time { filter: drop-shadow(0 .2cqw .8cqw #0002) }
+.date { font-size: 5.4cqw; font-weight: 600; letter-spacing: -.14cqw; line-height: 1 }
+.time {
+  font-size: 28cqw; line-height: 1; font-weight: 590; letter-spacing: -.95cqw;
+  padding-right: .95cqw; white-space: nowrap;
+}
 .shortcuts { position: absolute; bottom: 5.6%; width: 100%; padding: 0 11%; display: flex; justify-content: space-between }
 .shortcuts span { display: grid; place-items: center; background: #19162147; width: 12.4cqw; height: 12.4cqw; border-radius: 50% }
 .shortcuts svg { width: 6.1cqw; height: 6.1cqw; color: white; fill: currentColor; stroke: none }

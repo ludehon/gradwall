@@ -1,6 +1,16 @@
 "use strict";
 
 const $ = selector => document.querySelector(selector);
+
+const previewDate = new Intl.DateTimeFormat("en-GB", { weekday: "short", month: "short", day: "numeric" });
+function updateClock() {
+  const now = new Date();
+  $(".time").textContent = now.toTimeString().slice(0, 5);
+  $(".date").textContent = previewDate.format(now);
+  setTimeout(updateClock, 60000 - now.getTime() % 60000);
+}
+updateClock();
+
 const sizes = [
   ["iPhone X / XS / 11 Pro", 1125, 2436],
   ["iPhone 16 Pro / 17 / 17 Pro / 18 Pro", 1206, 2622],
