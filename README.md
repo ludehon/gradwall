@@ -5,6 +5,8 @@ Make beautiful gradient wallpapers
 
 All rendering and PNG encoding run locally. The editor works offline without a build step or backend.
 
+![Gradwall editor showing Lock Screen and Home Screen wallpaper previews beside the editing controls](gradwall-screenshot.jpg)
+
 ## Recreate the examples
 
 Choose either of the first two presets, select **Reset to default** (or **Reset** on smaller screens), then select **Download PNG**. Reset restores Dusk or Tide at the default iPhone 17 Pro / 18 Pro size of 1206 × 2622. For the exact original PNG, select 1125 × 2436 after resetting. It also works after shuffling or trying other presets. Use **Undo** to recover your edits.
