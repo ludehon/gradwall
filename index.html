@@ -31,7 +31,7 @@
           if (!/^\d+$/.test(value)) return;
           const count = Number(value);
           document.getElementById("visits").textContent =
-            `${count.toLocaleString("en-US")} ${count === 1 ? "visit" : "visits"}`;
+            `${count.toLocaleString("en-US")} ${count === 1 ? "visit" : "visits"} so far!`;
         } catch {
           // Keep the last published value if GitHub is unavailable.
         }
@@ -192,7 +192,7 @@
         </div>
       </div>
     </section>
-    <footer id="visits">0 visits</footer>
+    <footer id="visits">0 visits so far!</footer>
   </main>
 
   <dialog id="full" aria-label="Wallpaper preview">
