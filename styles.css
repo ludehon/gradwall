@@ -374,7 +374,7 @@ dialog .download { right: 80px }
   text-shadow: 0 1px 5px #0008, 0 0 12px #0005;
   -webkit-text-size-adjust: none;
 }
-.springboard { position: absolute; inset: 9.35% 6.25% 21.05%; display: grid; grid-template-rows: 33.333% 1fr }
+.springboard { position: absolute; inset: 10.41% 6.25% 20.71%; display: grid; grid-template-rows: 33.333% 1fr }
 .widgets { display: flex; justify-content: space-between }
 .widgets > div { width: 47.15% }
 .widget {
@@ -392,9 +392,11 @@ dialog .download { right: 80px }
 .widget strong.day { font-size: 34px; font-weight: 350 }
 .calendar small { margin-top: auto; color: #77777c }
 .apps, .dock { display: grid; grid-template-columns: repeat(4, 25%) }
-.apps { grid-template-rows: repeat(4, 1fr); margin-inline: -3% }
+.apps { grid-template-rows: repeat(4, 1fr); margin-inline: -2.5% }
 .app-icon {
-  width: 60px; height: 60px; margin: 0 auto 5px; border-radius: 23%;
+  /* Render the 60px sprite, dial and mask together at 64pt (192px at 3x). */
+  transform: scale(calc(64 / 60));
+  width: 60px; height: 60px; margin: 2px auto 7px; border-radius: 23%;
   background-image: url(apple-home.png); background-size: 408.3333px 840px;
   box-shadow: 0 2px 6px #0001, inset 0 1px 1px #fffa, inset 0 -1px 1px #ffffff57;
   overflow: hidden; text-shadow: none;
@@ -418,16 +420,16 @@ dialog .download { right: 80px }
   mask-composite: exclude;
 }
 .dock {
-  inset: auto 3.1% 1.45%; height: 102px; padding: 0 2.8%; align-items: center;
+  inset: auto 4.15% 1.95%; height: 103px; padding: 0 1.95%; align-items: center;
   border-radius: 40px;
   background: linear-gradient(145deg, #ffffff32, #ffffff0f 45%, #ffffff22), #15152c12;
   box-shadow: inset 0 1px 2px #ffffff42, inset 0 -2px 6px #ffffff20,
               inset 0 0 12px #fff1, 0 4px 16px #18122614;
 }
 .dock::before { background: linear-gradient(135deg, #fffe, #fff3 25%, #fff8 52%, #fff2 75%, #fffd) }
-.dock .app-icon { margin-bottom: 0 }
+.dock .app-icon { margin-block: 0 }
 .search {
-  bottom: calc(3.7% + 102px); left: 50%; transform: translateX(-50%);
+  bottom: calc(4.5% + 103px); left: 50%; transform: translateX(-50%);
   display: flex; gap: 4px; align-items: center; justify-content: center;
   width: 76px; height: 28px; background-color: #0002; text-shadow: 0 1px 3px #0002;
 }
