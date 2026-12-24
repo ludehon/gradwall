@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101012">
   <title>Gradwall — iPhone Wallpaper Generator</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <script defer src="profiles.js"></script>
   <script defer src="harmony.js?v=6"></script>
   <script defer src="gradient.js?v=4"></script>
@@ -20,6 +20,20 @@
       analytics.async = true;
       analytics.src = "https://gc.zgo.at/count.js";
       document.head.append(analytics);
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const url = new URL("/counter/TOTAL.json?no_branding=true", analytics.dataset.goatcounter);
+        try {
+          const response = await fetch(url);
+          if (!response.ok) return;
+          const { count } = await response.json();
+          if (!count && count !== 0) return;
+          document.getElementById("visits").textContent =
+            `${count} ${String(count) === "1" ? "visit" : "visits"}`;
+        } catch {
+          // Leave the footer empty when analytics is blocked or unavailable.
+        }
+      });
     }
   </script>
 </head>
@@ -147,6 +161,7 @@
         </div>
       </div>
     </section>
+    <footer id="visits"></footer>
   </main>
 
   <dialog id="full" aria-label="Wallpaper preview">

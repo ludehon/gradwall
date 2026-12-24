@@ -367,3 +367,17 @@ dialog .download { right: 80px }
   html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)) }
   #status:not(:empty) { bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 3 }
 }
+
+main { position: relative }
+#visits {
+  position: absolute; inset-inline: 0; bottom: 12px;
+  color: var(--muted); font-size: 12px; line-height: 16px;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+@media (min-width: 761px) {
+  main:has(#visits:not(:empty)) { padding-bottom: 40px }
+}
+@media (max-width: 760px) {
+  main:has(#visits:not(:empty)) { padding-bottom: calc(116px + env(safe-area-inset-bottom)) }
+  #visits { bottom: calc(84px + env(safe-area-inset-bottom)) }
+}
