@@ -14,17 +14,25 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - name: Save only the public aggregate when it changes
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+      - name: Publish the aggregate since Gradwall launched
         run: |
           set -euo pipefail
-          count=$(curl -fsS --retry 3 --max-time 20 'https://ludehon.goatcounter.com/counter/TOTAL.json?no_branding=true' |
+          count=$(curl -fsS --retry 3 --max-time 20 'https://ludehon.goatcounter.com/counter/TOTAL.json?start=2026-12-24' |
             jq -er '.count | tostring | select(test("^[0-9][0-9, .   ]*$")) | gsub("[^0-9]"; "")')
-          file="repos/$GITHUB_REPOSITORY/contents/total.txt"
-          old=$(gh api "$file?ref=site-stats")
-          if [[ $(jq -r '.content | @base64d' <<< "$old") == "$count" ]]; then
-            exit 0
+          parent=()
+          if [[ -n "$(git ls-remote --heads origin refs/heads/site-stats)" ]]; then
+            git fetch --depth=1 origin refs/heads/site-stats
+            parent=(-p FETCH_HEAD)
+            previous=$(git show FETCH_HEAD:total.txt 2>/dev/null || true)
+            # Ignore stale responses for this cumulative total.
+            if [[ "$previous" =~ ^[0-9]+$ ]] && (( previous >= count )); then
+              exit 0
+            fi
           fi
-          gh api --method PUT "$file" -f branch=site-stats -f message="Refresh visit total" \
-            -f sha="$(jq -r .sha <<< "$old")" -f content="$(printf '%s\n' "$count" | base64)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob=$(printf '%s\n' "$count" | git hash-object -w --stdin)
+          tree=$(printf '100644 blob %s\ttotal.txt\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Refresh visit total")
+          git push origin "${commit}:refs/heads/site-stats"
