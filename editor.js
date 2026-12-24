@@ -34,20 +34,62 @@ function update(patch, control = null) {
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   if (!control || editing !== control) {
     past.push(state);
-    if (past.length > 100) past.shift();
+    if (past.length > 100) {
+      past.shift();
+      historyStrip.firstElementChild.remove();
+    }
   }
   editing = control;
-  future.length = 0;
+  while (future.length) {
+    future.pop();
+    historyStrip.lastElementChild.remove();
+  }
   state = next;
   refresh();
 }
 
-function step(from, to) {
+function step(from, to, count = 1) {
   if (!from.length) return;
   editing = null;
-  to.push(state);
-  state = from.pop();
+  while (count-- > 0) {
+    to.push(state);
+    state = from.pop();
+  }
   refresh();
+}
+
+// The strip follows the undo timeline, with redo entries to the right.
+const historyStrip = $("#history");
+let currentThumbnail, thumbnailState;
+function refreshHistory() {
+  let button = historyStrip.children[past.length];
+  if (!button) {
+    button = document.createElement("button");
+    button.append(document.createElement("canvas"));
+    button.onclick = () => {
+      const distance = Array.prototype.indexOf.call(historyStrip.children, button) - past.length;
+      if (distance < 0) step(past, future, -distance);
+      if (distance > 0) step(future, past, distance);
+    };
+    historyStrip.append(button);
+  }
+  if (state !== thumbnailState) {
+    const [, width, height] = sizes[state.size];
+    button.title = state.name + " · " + width + " × " + height;
+    button.setAttribute("aria-label", button.title + " · " + state.colors.join(", "));
+    render(button.firstElementChild, state, 64, Math.round(64 * height / width));
+    thumbnailState = state;
+  }
+  if (currentThumbnail !== button) {
+    currentThumbnail?.removeAttribute("aria-current");
+    currentThumbnail = button;
+    button.setAttribute("aria-current", "true");
+  }
+  const left = button.offsetLeft - historyStrip.scrollLeft;
+  if (left < 8) historyStrip.scrollLeft += left - 8;
+  else if (left + button.offsetWidth + 8 > historyStrip.clientWidth) {
+    historyStrip.scrollLeft += left + button.offsetWidth + 8 - historyStrip.clientWidth;
+  }
 }
 
 function refresh() {
@@ -86,6 +128,7 @@ function refresh() {
   $("#model").textContent = name;
   $("#dimensions").textContent = width + " × " + height;
 
+  refreshHistory();
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     const w = Math.min(640, Math.round($(".screen").clientWidth * 2));
